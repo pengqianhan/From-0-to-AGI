@@ -168,7 +168,10 @@ def main() -> None:
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"), default=float).replace("</", "<\\/")
     tpl = (HERE / "report_template.html").read_text()
     out = HERE / "report.html"
-    out.write_text(tpl.replace("/*__DATA__*/null", blob))
+    # d3 内嵌进页面（vendor/d3.min.js，v7.8.5，ISC 许可）：报告是单个文件，断网也能完整打开
+    d3 = (HERE / "vendor" / "d3.min.js").read_text()
+    assert "</script" not in d3 and tpl.count("/*__D3__*/") == 1 and tpl.count("/*__DATA__*/null") == 1
+    out.write_text(tpl.replace("/*__D3__*/", d3).replace("/*__DATA__*/null", blob))
     print(f"{out}：{out.stat().st_size / 1024:.0f} KB（数据 {len(blob) / 1024:.0f} KB）")
 
 

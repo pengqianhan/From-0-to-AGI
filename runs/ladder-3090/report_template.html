@@ -516,7 +516,7 @@ footer { color: var(--muted); font-size: 12.5px; }
 </div>
 <div class="tip" id="tip" hidden></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>/*__D3__*/</script>
 <script>
 const D = /*__DATA__*/null;
 const SC = ["e5m", "e11m", "e24m", "e44m", "e83m"];
@@ -1408,7 +1408,7 @@ seg("#seg-loop", [{ key: "e24m", label: "e24m" }, { key: "e44m", label: "e44m" }
   (async () => {
     let mcp = null;
     try { mcp = window.claude && window.claude.use ? await window.claude.use("mcp") : null; } catch (e) { mcp = null; }
-    if (!mcp) { pill("idle", "○ 这里读不到实时状态"); msg("实时状态要在 claude.ai 里打开这个页面、并连接了 Hugging Face 连接器才能读到。下面是生成报告时的快照。"); fallback(); return; }
+    if (!mcp) { pill("idle", "○ 这里读不到实时状态"); msg("这是离线版：下面是生成报告时的快照，不会自动刷新。实验结果的其余各节都完整。实时状态要在 claude.ai 里打开这个页面、并连接了 Hugging Face 连接器才能读到。"); fallback(); return; }
     mcp.watchTool(SERVER, TOOL, INPUT, ev => { if (ev.type === "data") onData(ev.result); else onError(ev.error, mcp); }, { refetchInterval: 60000, cache: { staleTime: 30000, gcTime: 600000 } });
     $("live-refresh").onclick = () => { mcp.invalidate(SERVER, TOOL, INPUT).catch(() => {}); };
   })();
