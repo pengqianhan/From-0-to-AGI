@@ -137,6 +137,7 @@ footer { color: var(--muted); font-size: 12.5px; }
     <li><a href="#ot">第 6 阶段：过训练</a></li>
     <li><a href="#mainline">外推主线</a></li>
     <li><a href="#loop">第 7 阶段：循环</a></li>
+    <li><a href="#arloop">第 8 阶段：ARLoop</a></li>
     <li><a href="#decisions">决定记录</a></li>
     <li><a href="#files">文件在哪里</a></li>
   </ol>
@@ -145,9 +146,9 @@ footer { color: var(--muted); font-size: 12.5px; }
 <main>
 <header id="summary" style="display:grid;gap:18px">
   <div>
-    <div class="eyebrow">From-0-to-AGI · runs/ladder-3090 · 2026-10-01 → 2026-11-25</div>
+    <div class="eyebrow">From-0-to-AGI · runs/ladder-3090 · 2026-10-01 → 2026-11-28</div>
     <h1>3090 阶梯实验报告</h1>
-    <p class="lede">在 3 张 RTX 3090 上，从 4.8M 到 83M 有效参数训练了 5 档模型。每档做超参数搜索，拟合 L(N, D) = E + A/N<sup>α</sup> + B/D<sup>β</sup>，再用留出的一档和过训练点检验外推。目的是给"主线模型要买多少算力"提供依据。最后用同一套数据和配方，对照检验了循环 Transformer。</p>
+    <p class="lede">在 3 张 RTX 3090 上，从 4.8M 到 83M 有效参数训练了 5 档模型。每档做超参数搜索，拟合 L(N, D) = E + A/N<sup>α</sup> + B/D<sup>β</sup>，再用留出的一档和过训练点检验外推。目的是给"主线模型要买多少算力"提供依据。最后用同一套数据和配方，对照检验了循环 Transformer 和 ARLoop 的注意力残差。</p>
   </div>
   <div class="tiles" id="tiles"></div>
   <div class="verdicts">
@@ -168,6 +169,12 @@ footer { color: var(--muted); font-size: 12.5px; }
       <h3>第 7 阶段：循环 Transformer（预注册）</h3>
       <div class="big">+1.1% ~ +5.2% <span style="font-size:13px;color:var(--muted)">（持平线 ±1%）</span></div>
       <p style="font-size:13.5px;color:var(--fg2)">循环 3 次的模型，参数相同时比稠密好 1–2%，但算力相同时四组都不如更大的稠密模型。只循环中间层比整栈循环划算。循环模型没有重新调参，这是弱证据。</p>
+    </div>
+    <div class="verdict">
+      <span class="pill idle">＝ 和整栈循环分不出</span>
+      <h3>第 8 阶段：ARLoop 注意力残差（预注册）</h3>
+      <div class="big">−0.21% / +0.06% <span style="font-size:13px;color:var(--muted)">（判定线 ±0.5%）</span></div>
+      <p style="font-size:13.5px;color:var(--fg2)">在整栈循环上加论文的注意力残差（滑动窗口），两档的成绩都和不加时分不出。对稠密模型仍然差 3.7% 和 5.3%。完整历史版在 e44m 上好 0.58%，只有一个种子，只报告。</p>
     </div>
     <div class="verdict">
       <span class="pill good">✓ 可用</span>
@@ -221,7 +228,7 @@ footer { color: var(--muted); font-size: 12.5px; }
 
 <section id="timeline">
   <h2><span class="no">01</span>时间线与算力</h2>
-  <p>实验跨 56 天，真正训练的时间约 23 天，其余是暂停。两次暂停是因为用户要用 GPU，一次是 GPU 维护。10 月 27 日起只能用 GPU0，后面三档和过训练、循环实验都是单卡跑的。</p>
+  <p>实验跨 58 天，真正训练的时间约 25 天，其余是暂停。两次暂停是因为用户要用 GPU，一次是 GPU 维护。10 月 27 日起只能用 GPU0，后面三档和过训练、循环实验都是单卡跑的。</p>
   <div class="fig">
     <div class="legend" id="tl-legend"></div>
     <div id="c-timeline" style="overflow-x:auto"></div>
@@ -443,17 +450,48 @@ footer { color: var(--muted); font-size: 12.5px; }
     </div>
   </div>
   <div class="callout bad"><b>结论的强度不对称：</b>稠密点是每档从 24–48 组配置里挑出的最好成绩，循环模型只沿用稠密的超参数、检查了 3 个学习率，每个点一个种子。所以"循环更差"是弱证据。整栈循环的差距远大于换学习率带来的变化（0.3–1.4%），比较确定；中间循环充分调参后变成持平是可能的。</div>
-  <div class="callout"><b>局限：</b>只有 4 层和 6 层两个规模，中间段只有 2 层（Inkling 是 12 层）；没有测 ARLoop 的注意力残差；比的是验证集 bpb，没有测推理时的显存和带宽；这两档里不循环的输出层占 N_eff 的 57%–70%，大模型里循环 3 次的算力倍数会更接近 3。</div>
+  <div class="callout"><b>局限：</b>只有 4 层和 6 层两个规模，中间段只有 2 层（Inkling 是 12 层）；ARLoop 的注意力残差在第 8 阶段补测了；比的是验证集 bpb，没有测推理时的显存和带宽；这两档里不循环的输出层占 N_eff 的 57%–70%，大模型里循环 3 次的算力倍数会更接近 3。</div>
+</section>
+
+<section id="arloop">
+  <h2><span class="no">10</span>第 8 阶段：ARLoop 的注意力残差（预注册）</h2>
+  <p>第 7 阶段的整栈循环（lf3）只是 ARLoop 论文里的基线。这一阶段按他们公开的代码移植论文自己的方法"注意力残差"，在 lf3 上只加这一样东西，其余（数据、超参数、步数）全部相同，所以 N_eff 和 D 也相同。</p>
+  <ul class="notes">
+    <li><b>注意力残差</b>：普通残差流里，每个子层的输入是前面所有输出的简单相加。这里换成加权取用：把前面的输出分成块，每个子层用自己的可学向量 q 对各个块算 softmax 权重。q 初始为 0，一开始是各块取平均。</li>
+    <li><b>滑动窗口（ar3，主要检验）</b>：只用 embedding 和最近 3 个块，是论文的默认做法。<b>完整历史（arf3，只报告）</b>：用全部的块。</li>
+    <li><b>判定线</b>：把 e24m_lf3 换两个种子重训，三个种子的最大相对差是 s。判定线 t = max(0.5%, 2s)，在看到 ARLoop 的结果之前定下。</li>
+  </ul>
+  <div class="grid2">
+    <div class="fig">
+      <h3>ARLoop 对整栈循环的相对差</h3>
+      <div class="legend"><span><i class="sw" style="background:var(--c4);border-radius:50%"></i>滑动窗口（8/8，主要检验）</span><span><i class="sw" style="background:var(--c5);border-radius:50%"></i>完整历史（8/8，只报告）</span><span><i class="sw ring" style="border-color:var(--muted)"></i>4/8 点</span><span><i class="sw" style="background:var(--c2);border-radius:50%"></i>lf3 的三个种子（对平均）</span></div>
+      <div id="c-ar-rel"></div>
+      <div class="cap">灰带是 ±0.5% 的"分不出"范围。左边是 ARLoop 更好。三个种子之间只差 <span id="ar-s"></span>。滑动窗口的两组都在灰带里；完整历史在 e44m 上超出灰带，但只有一个种子，按预注册不作判定。</div>
+    </div>
+    <div class="fig">
+      <div class="fig-head"><h3>训练后每个子层的 |q|</h3><div class="seg" id="seg-ar-q" role="group" aria-label="选择配置"></div></div>
+      <div class="legend"><span><i class="sw" style="background:var(--c1)"></i>注意力子层</span><span><i class="sw" style="background:var(--c3)"></i>FFN 子层</span></div>
+      <div id="c-ar-q"></div>
+      <div class="cap">q 的平均绝对值，初始是 0（各块取平均）。竖线分开三遍循环。e24m 的 q 都很小，加权离取平均不远；e44m 上一部分子层长到 1 左右。四张图用同一个纵轴。</div>
+    </div>
+  </div>
+  <div class="fig">
+    <h3>检验结果（8/8 点）</h3>
+    <div class="tbl" style="border:0"><table id="t-ar"></table></div>
+    <div class="cap">对 lf3：e24m 用三个种子的平均，e44m 只有一个种子。对稠密：与第 7 阶段相同的预测值，判定线 ±1%。学习率按规则取 ×1（e24m_ar3 的 4/8：<span id="ar-lr"></span>）。</div>
+  </div>
+  <div class="callout"><b>速度比不精确：</b>这台共享服务器上，每一步的用时停在几个固定的值上（e24m 的 lf3 和 ARLoop 多次停在 0.80 秒；e44m 的 lf3 是 1.12 秒，ARLoop 两组都是 1.28 秒），原因没有查。只能说 ARLoop 不比 lf3 快，慢的幅度在 15% 以内。</div>
+  <div class="callout"><b>局限：</b>只有 4 层和 6 层，每个块 2–3 层，滑动窗口最多 4 个源；论文最小的模型是 6 层、140M。ARLoop 每个点只有一个种子，e44m 的 lf3 也只有一个种子。没有 value embedding（论文的基线和方法都带）。</div>
 </section>
 
 <section id="decisions">
-  <h2><span class="no">10</span>自动决定的记录</h2>
+  <h2><span class="no">11</span>自动决定的记录</h2>
   <p>调度器在阶段之间按事先写好的规则自动做决定，记进 <code>results/decisions.json</code>。</p>
   <div class="tbl"><table id="t-dec"></table></div>
 </section>
 
 <section id="files">
-  <h2><span class="no">11</span>文件在哪里</h2>
+  <h2><span class="no">12</span>文件在哪里</h2>
   <div class="tbl"><table>
     <tr><th>内容</th><th>路径</th><th>进 git</th></tr>
     <tr><td>计划、每阶段的进度与结论</td><td class="mono">runs/ladder-3090/README.md</td><td>是</td></tr>
@@ -461,6 +499,7 @@ footer { color: var(--muted); font-size: 12.5px; }
     <tr><td>每档的前沿、分位数、逐轮淘汰模拟</td><td class="mono">results/&lt;档&gt;_frontier.json</td><td>是</td></tr>
     <tr><td>拟合：第 4 阶段 / 训 e83m 之前 / 事后诊断</td><td class="mono">results/scaling_law.json、fit_before_e83m.json、fit_diagnosis.json</td><td>是</td></tr>
     <tr><td>第 6 阶段：预注册的预测 / 拟合与检验</td><td class="mono">results/ot_predictions.json、scaling_law_ot.json</td><td>是</td></tr>
+    <tr><td>第 8 阶段：ARLoop 的成绩 / 对比与判定</td><td class="mono">results/&lt;档&gt;_ar3.csv、_arf3.csv、arloop_result.json</td><td>是</td></tr>
     <tr><td>第 7 阶段：循环模型的成绩 / 对比与判定</td><td class="mono">results/&lt;档&gt;_lf3.csv、_lm3.csv、loop_result.json</td><td>是</td></tr>
     <tr><td>noisy quadratic limit、收窄与扩展的范围</td><td class="mono">results/&lt;档&gt;_nql.json、_narrow_ranges.json、_ext_ranges.json</td><td>是</td></tr>
     <tr><td>自动决定</td><td class="mono">results/decisions.json</td><td>是</td></tr>
@@ -547,7 +586,7 @@ const logTicks = (lo, hi, per = [1, 2, 5]) => { const t = []; for (let e = Math.
 const tokFmt = v => v >= 1e9 ? (v / 1e9) + "B" : (v / 1e6) + "M";
 
 // ---------- 数据整理 ----------
-const ALL = Object.assign({}, D.scales, D.ot, D.loop);
+const ALL = Object.assign({}, D.scales, D.ot, D.loop, D.arloop);
 for (const [s, e] of Object.entries(ALL)) {
   e.name = s; e.byCfg = e.configs.map(c => ({ ...c, stable: [], decay: [] }));
   for (const [ci, k, ph, tok, v] of e.rows) (ph ? e.byCfg[ci].decay : e.byCfg[ci].stable).push({ k, tok, v });
@@ -557,11 +596,11 @@ const best = s => D.scales[s].frontier.best_all_val_bpb;
 
 // ---------- 概览数字 ----------
 (() => {
-  const nCfg = SC.reduce((a, s) => a + D.scales[s].configs.length, 0) + Object.values(D.ot).concat(Object.values(D.loop)).reduce((a, e) => a + e.configs.length, 0);
+  const nCfg = SC.reduce((a, s) => a + D.scales[s].configs.length, 0) + Object.values(D.ot).concat(Object.values(D.loop), Object.values(D.arloop)).reduce((a, e) => a + e.configs.length, 0);
   const nEval = Object.values(ALL).reduce((a, e) => a + e.rows.length, 0);
   const gpu = D.manual.gpu_hours.reduce((a, r) => a + r.actual, 0);
   const tiles = [
-    { v: "5 + 2 + 4", k: "档（阶梯 + 过训练 + 循环）", s: "N_eff 4.8M → 83M" },
+    { v: "15", k: "档（阶梯 5 + 过训练 2 + 循环 4 + ARLoop 4）", s: "N_eff 4.8M → 83M" },
     { v: nCfg, k: "组超参数配置", s: "随机搜索 + 收窄 + 边界扩展" },
     { v: nEval.toLocaleString(), k: "次验证集评估", s: "稳定段 checkpoint + 衰减分叉" },
     { v: "≈" + Math.round(gpu), k: "GPU·小时", s: "RTX 3090，功耗上限 240 W" },
@@ -1179,6 +1218,55 @@ seg("#seg-loop", [{ key: "e24m", label: "e24m" }, { key: "e44m", label: "e44m" }
     .style("fill", r => r.m === 1 ? lpCol(r.s) : "var(--surface)").style("stroke", r => lpCol(r.s)).style("stroke-width", 2);
   hover(dots, r => `<b>${r.s}</b>，lr ×${r.m}<br><span class="mono">${f4(r.v)}</span>` + (r.m !== 1 ? `，相对 ×1：${pct(r.v / r.b - 1)}` : "（选中）"));
   c.g.append("g").selectAll("text").data(R).join("text").attr("class", "lab").attr("x", r => x(r.v) + 12).attr("y", r => y(r.key) + y.bandwidth() / 2 + 4).text(r => f4(r.v) + (r.m !== 1 ? `（${pct(r.v / r.b - 1)}）` : " ← 选中"));
+})();
+
+// ---------- 第 8 阶段：ARLoop ----------
+(() => {
+  const AR = D.arloop_result, AS = AR.scales, ARS = ["e24m_ar3", "e44m_ar3", "e24m_arf3", "e44m_arf3"];
+  const full = s => s.endsWith("arf3"), arCol = s => full(s) ? "var(--c5)" : "var(--c4)", arName = s => full(s) ? "完整历史" : "滑动窗口";
+  const seeds = Object.values(AR.lf3.e24m_seeds).map(e => ({ seed: e.seed, v: e.k8.val_bpb, rel: e.k8.val_bpb / AR.lf3.e24m_mean_k8 - 1 }));
+  d3.select("#ar-s").text((AR.lf3.s * 100).toFixed(2) + "%");
+  const lr = AS.e24m_ar3.lr_check_k4;
+  if (lr) d3.select("#ar-lr").text([0.5, 1, 2].map(m => `×${m} ${f4(lr["x" + m.toFixed(1)])}`).join("、"));
+
+  const rows = [...ARS, "e24m_lf3 种子"];
+  const c = chart("#c-ar-rel", { w: 520, h: 290, m: { l: 100, b: 38, r: 64 } });
+  const y = d3.scaleBand().domain(rows).range([0, c.ih]).padding(0.3);
+  const x = d3.scaleLinear().domain([-0.0125, 0.0075]).range([0, c.iw]);
+  c.g.append("rect").attr("x", x(-AR.lf3.t)).attr("width", x(AR.lf3.t) - x(-AR.lf3.t)).attr("y", 0).attr("height", c.ih).style("fill", "var(--c-faint)").style("fill-opacity", 0.6);
+  axes(c, x, y, { noYGrid: true, xGrid: true, yTicks: rows, xTicks: [-0.01, -0.005, 0, 0.005], xf: v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v * 100).toFixed(1) + "%", xl: "ARLoop / lf3 − 1（左边：ARLoop 更好）" });
+  c.g.append("line").attr("x1", x(0)).attr("x2", x(0)).attr("y1", 0).attr("y2", c.ih).style("stroke", "var(--muted)");
+  const cy = r => y(r) + y.bandwidth() / 2;
+  const pts = ARS.flatMap(s => [
+    { s, v: AS[s].k4.vs_lf3_000.rel_diff, a: AS[s].k4.val_bpb, b: AS[s].k4.vs_lf3_000.lf3_val_bpb, t: "4/8", ring: true },
+    { s, v: AS[s].k8.vs_lf3.rel_diff, a: AS[s].k8.val_bpb, b: AS[s].k8.vs_lf3.lf3_val_bpb, t: "8/8", lab: true }]);
+  const dots = c.g.append("g").selectAll("circle").data(pts).join("circle").attr("cx", p => x(p.v)).attr("cy", p => cy(p.s)).attr("r", 6)
+    .style("fill", p => p.ring ? "var(--surface)" : arCol(p.s)).style("stroke", p => p.ring ? arCol(p.s) : "var(--surface)").style("stroke-width", 2);
+  hover(dots, p => `<b>${p.s}</b>（${arName(p.s)}），${p.t}<br>ARLoop <span class="mono">${f4(p.a)}</span> · lf3 <span class="mono">${f4(p.b)}</span><br>相对差 <span class="mono">${pct(p.v)}</span>`);
+  c.g.append("g").selectAll("text").data(pts.filter(p => p.lab)).join("text").attr("class", "lab").attr("x", c.iw + 8).attr("y", p => cy(p.s) + 4).text(p => pct(p.v));
+  const sd = c.g.append("g").selectAll("circle").data(seeds).join("circle").attr("cx", p => x(p.rel)).attr("cy", cy("e24m_lf3 种子")).attr("r", 5)
+    .style("fill", "var(--c2)").style("stroke", "var(--surface)").style("stroke-width", 2);
+  hover(sd, p => `<b>e24m_lf3</b>，种子 ${p.seed}<br>8/8：<span class="mono">${f4(p.v)}</span>（对三个种子的平均 ${pct(p.rel)}）`);
+  c.g.append("text").attr("class", "lab").attr("x", c.iw + 8).attr("y", cy("e24m_lf3 种子") + 4).text("s " + (AR.lf3.s * 100).toFixed(2) + "%");
+
+  const vc = v => v.includes("更差") ? "bad" : v.includes("更好") ? "good" : "";
+  d3.select("#t-ar").html(`<tr><th>配置档</th><th>窗口</th><th class="r">D</th><th class="r">ARLoop</th><th class="r">lf3</th><th class="r">相对差</th><th>对 lf3</th><th class="r">稠密预测<br>（算力相同）</th><th class="r">相对差</th><th>对稠密</th></tr>` +
+    ARS.map(s => { const r = AS[s], k = r.k8, rep = r.primary ? "" : "（只报告）"; return `<tr><td class="mono">${s}</td><td>${arName(s)}</td><td class="r">${fM(k.D)}</td><td class="r">${f4(k.val_bpb)}</td><td class="r">${f4(k.vs_lf3.lf3_val_bpb)}</td><td class="r ${r.primary ? vc(k.vs_lf3.verdict) : ""}">${pct(k.vs_lf3.rel_diff)}</td><td>${r.primary ? k.vs_lf3.verdict : "只报告"}</td><td class="r">${f4(k.vs_dense.pred)}</td><td class="r ${vc(k.vs_dense.verdict)}">${pct(k.vs_dense.rel_diff)}</td><td>${k.vs_dense.verdict}${rep}</td></tr>`; }).join(""));
+
+  function drawQ(s) {
+    const Q = AS[s].queries.sublayers, per = Q.length / 3;
+    const c = chart("#c-ar-q", { w: 520, h: 290, m: { l: 44, b: 38, r: 12, t: 22 } });
+    const x = d3.scaleBand().domain(Q.map(q => q.i)).range([0, c.iw]).paddingInner(0.2);
+    const y = d3.scaleLinear().domain([0, 1.6]).range([c.ih, 0]);
+    axes(c, x, y, { xTicks: Q.map(q => q.i).filter(i => i % (Q.length > 24 ? 6 : 4) === 0), xl: "子层编号（展开后）", yl: "平均 |q|", yN: 4, yf: d3.format(".1f") });
+    for (const k of [1, 2]) c.g.append("line").attr("x1", x(k * per) - x.step() * 0.1).attr("x2", x(k * per) - x.step() * 0.1).attr("y1", 0).attr("y2", c.ih).style("stroke", "var(--muted)").style("stroke-dasharray", "3 3");
+    c.g.append("g").selectAll("text").data([0, 1, 2]).join("text").attr("class", "lab").attr("x", k => x(k * per) + (per * x.step()) / 2).attr("y", -8).attr("text-anchor", "middle").text(k => `第 ${k + 1} 遍`);
+    const bars = c.g.append("g").selectAll("rect").data(Q).join("rect").attr("x", q => x(q.i)).attr("width", x.bandwidth())
+      .attr("y", q => y(Math.max(q.mean_abs, 0.012))).attr("height", q => c.ih - y(Math.max(q.mean_abs, 0.012))).attr("rx", 2)
+      .style("fill", q => q.kind === "attn" ? "var(--c1)" : "var(--c3)");
+    hover(bars, q => `<b>${s}</b> 子层 ${q.i}（${q.kind === "attn" ? "注意力" : "FFN"}，第 ${Math.floor(q.i / per) + 1} 遍）<br>平均 |q| <span class="mono">${q.mean_abs.toFixed(3)}</span> · 最大 <span class="mono">${q.max_abs.toFixed(2)}</span>`);
+  }
+  seg("#seg-ar-q", ARS.map(s => ({ key: s, label: s })), "e44m_ar3", drawQ);
 })();
 
 // ---------- 实时监控 ----------
