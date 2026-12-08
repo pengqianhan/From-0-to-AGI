@@ -19,7 +19,7 @@ This course does not start from nothing. It uses the work of many people before 
 - [The main LLM architectures in 15,000 characters (Llama, Qwen, GLM, DeepSeek…)](https://zhuanlan.zhihu.com/p/2060741715095560795) (in Chinese): this article describes and compares the structures of the main LLMs in detail. It covers the architecture features and the use cases of Llama, Qwen, GLM, DeepSeek, and other models.
 - [Small-Scale Experiments: Are We There Yet?](https://arxiv.org/pdf/2608.11859): this paper is about the scaling law of small LLMs. Small models are very sensitive to hyperparameters, and this sensitivity hides the real scaling law. Small-scale experiments reliably predict large-scale results only after sufficient tuning.
 - Data sets: fine-web edu, ultra-fineweb-L1
-- [Marin 535B-A23B training livestream](https://wandb.ai/marin-community/marin_moe/reports/535B-A23B-18T-Token-Hero-Run-Scaling-Ladder--VmlldzoxNzc2MDM5Ng), [github details](https://github.com/marin-community/marin/issues/8435), [data composition:](https://storage.googleapis.com/marin-public/held/harrier-k40-cluster-overview/2026.08.18/index.html?revision=uniform-sampling)
+- [Marin 535B-A23B training livestream](https://wandb.ai/marin-community/marin_moe/reports/535B-A23B-18T-Token-Hero-Run-Scaling-Ladder--VmlldzoxNzc2MDM5Ng), [github details](https://github.com/marin-community/marin/issues/8435), [data composition](https://storage.googleapis.com/marin-public/held/harrier-k40-cluster-overview/2026.08.18/index.html?revision=uniform-sampling), [architecture decisions](https://openathena.ai/blog/marin-535b-architecture/) (2026-11-09: Normalized LatentMoE, gated norm, Exclusive Self Attention, fixed-multiplier QK-Norm, top-k quantile balancing, EP token-dropping de-risking, and scaling ladder)
 - [UNDERSTANDING TRANSFORMERS AND ATTENTIONMECHANISMS: AN INTRODUCTION FOR APPLIEDMATHEMATICIANS](https://arxiv.org/pdf/2604.00965)
 - [Puro-2B](https://www.alphaxiv.org/abs/2608.27370): the paper *PuRo-2B: Poor Lab’s Qwen2-1.5B Trained on RTX 5090 within $5090*
 - [Awesome Claude Opus 5.5 Videos](https://github.com/athemeroy/awesome-opus-5-5-videos): a collection of examples of videos that people made with Claude Opus 5.5. Look mainly at the "educational explainer" path (Manim/Remotion + TTS) and the [seven types of reusable prompt templates](https://github.com/athemeroy/awesome-opus-5-5-videos/blob/main/docs/prompt-playbook.zh-CN.md) (in Chinese). The production process of the video for each chapter uses this collection as a reference.
@@ -114,6 +114,13 @@ The page [allenai.org/open-models](https://allenai.org/open-models) is old (it l
   - Technical report: [Olmo Hybrid: From Theory to Practice and Back](https://arxiv.org/abs/2604.03444)
   - License: model Apache-2.0, data ODC-BY
   - Use in this course: a comparison of a linear-attention hybrid architecture with pure attention on the same data → Chapter 23
+- **Olmicro** (275M / 450M / 810M / 1.4B / 2.7B, 2026-11): a controlled suite of five hybrid base models interleaving Gated DeltaNet and full-attention layers at a 4:1 ratio (no positional encoding, 64K context); pretrained at ~100× Chinchilla (2,000 tokens per non-embedding parameter) + 100B mid-training + 100B long-context extension
+  - Models: [olmicro-275m-base](https://huggingface.co/allenai/olmicro-275m-base), [olmicro-450m-base](https://huggingface.co/allenai/olmicro-450m-base), [olmicro-810m-base](https://huggingface.co/allenai/olmicro-810m-base), [olmicro-1.4b-base](https://huggingface.co/allenai/olmicro-1.4b-base), [olmicro-2.7b-base](https://huggingface.co/allenai/olmicro-2.7b-base); collection [Olmicro](https://huggingface.co/collections/allenai/olmicro-6afa148b120d5e7cae0286e1); 1,707 intermediate checkpoints across all three stages (every checkpoint as an HF branch and as an OLMo-core bucket with optimizer state)
+  - Data: public `olmo-data.org` mirror (`OLMo-mix-0925-official` for pretraining in the exact same file order as the released runs, 100B mid-training, 100B 65K long-context extension; model cards also reference [dolma3_mix-6T](https://huggingface.co/datasets/allenai/dolma3_mix-6T), [dolma3_dolmino_mix-100B-1025](https://huggingface.co/datasets/allenai/dolma3_dolmino_mix-100B-1025), and [dolma3_longmino_mix-50B-1025](https://huggingface.co/datasets/allenai/dolma3_longmino_mix-50B-1025))
+  - Code / recipe: [allenai/olmicro](https://github.com/allenai/olmicro) (based on OLMo-core 2.6.0; scripts to pretrain, mid-train, extend context, resume checkpoints, evaluate, convert to HF, and serve with vLLM)
+  - Technical report: [Olmicro](https://allenai.org/papers/olmicro)
+  - License: model and code Apache-2.0; data ODC-BY-1.0
+  - Use in this course: five controlled sizes with 1,707 checkpoints for scaling and training dynamics → Chapter 12; a small-scale 4:1 Gated DeltaNet hybrid with 64K context → Chapter 23; the sizes fit the main-line model budget → main-line model
 - **Bolmo** (1B / 7B, 2025-12): OLMo-2-0425-1B and Olmo-3-1025-7B, converted into byte-level models
   - Models: [Bolmo-1B](https://huggingface.co/allenai/Bolmo-1B), [Bolmo-7B](https://huggingface.co/allenai/Bolmo-7B); data [bolmo_mix](https://huggingface.co/datasets/allenai/bolmo_mix) (ODC-BY); code [bolmo-core](https://github.com/allenai/bolmo-core); report [arXiv 2512.15586](https://arxiv.org/abs/2512.15586); model Apache-2.0
   - Use in this course: a method that models bytes directly, with no BPE tokenization → Chapter 7
@@ -132,13 +139,13 @@ The page [allenai.org/open-models](https://allenai.org/open-models) is old (it l
   - Technical report: [MobileLLM-R1: Exploring the Limits of Sub-Billion Language Model Reasoners with Open Training Recipes](https://arxiv.org/abs/2509.24945)
   - License: **FAIR Noncommercial Research License**; the data follows each source
   - Use in this course: distillation in mid-training with Llama-3.1-8B-Instruct as the teacher, which minimizes the KL of the logits → Chapter 17; the reasoning-data recipe for models under 1B → Chapters 15/16
-- **K2-Horizon (LLM360 / IFM)** (nominal 0.9B / 3.7B / 7B; the total parameters that HF counts are 1.08B / 5.06B / 9.0B; 2026-09): 0.9B is pretrained on 5T tokens, and 3.7B / 7B on 22.9T tokens. Then two mid-training stages extend the context to 128K. Then several RL experts → weight merging → on-policy distillation
-  - Models: [K2-Horizon-0.9B](https://huggingface.co/IFM/K2-Horizon-0.9B), [K2-Horizon-3.7B](https://huggingface.co/IFM/K2-Horizon-3.7B), [K2-Horizon-7B](https://huggingface.co/IFM/K2-Horizon-7B) (the checkpoints of pretraining, mid-training, and each RL expert are in branches, for example `pretrain_600000`)
-  - Data: [TxT360-v2](https://huggingface.co/datasets/IFM/TxT360-v2) (CC-BY-4.0), plus four related data sets: Code-Reasoning, Math-Reasoning, SFT-Reasoning, Pretrain-Behaviors
-  - Code / recipe: [xLLM](https://github.com/ifm-ai/xllm) (Apache-2.0, a long-context training framework); the model cards list the steps, the token count, and the sequence length of each stage, with W&B training logs
-  - Technical report: the model card says "in preparation"; as of 2026-10-01, the report is not released. Whether the public data covers the full mixture of the 22.9T / 5T tokens is **to be verified**
+- **K2-Horizon (LLM360 / IFM)** (nominal 0.9B / 3.7B / 7B; the total parameters that HF counts are 1.08B / 5.06B / 9.0B; 2026-09; the full six-model fleet also includes 32B dense, 36B-A4B MoVA, and 375B-A23B MoE): 0.9B is pretrained on 5T tokens, and 3.7B / 7B on 22.9T tokens. Then two mid-training stages extend the context to 128K. Then several RL experts → weight merging → on-policy distillation
+  - Models: [K2-Horizon-0.9B](https://huggingface.co/IFM/K2-Horizon-0.9B), [K2-Horizon-3.7B](https://huggingface.co/IFM/K2-Horizon-3.7B), [K2-Horizon-7B](https://huggingface.co/IFM/K2-Horizon-7B) (the checkpoints of pretraining, mid-training, and each RL expert are in branches, for example `pretrain_600000`); full fleet index at [ifm.ai/k2](https://ifm.ai/k2/)
+  - Data: [TxT360-v2](https://huggingface.co/datasets/IFM/TxT360-v2) (CC-BY-4.0), plus four related data sets: Code-Reasoning, Math-Reasoning, SFT-Reasoning, Pretrain-Behaviors; the technical report documents and releases the full data pipelines (~10T synthetic pretraining tokens within the 22T corpus)
+  - Code / recipe: [xLLM](https://github.com/ifm-ai/xllm) (Apache-2.0, a dense/MoE long-context training framework) and the `RL360` RL stack; the model cards list the steps, the token count, and the sequence length of each stage, with W&B training logs
+  - Technical report: [K2-Horizon: A Frontier Fleet of Open Source Language Models](https://arxiv.org/html/2611.21003v1) (2026-11; also introduces Mixture-of-Value Attention / MoVA, softplus attention gating, and Uno lossless diffusion adapters for up to 2.2× decoding speedup)
   - License: model Apache-2.0; data CC-BY-4.0
-  - Use in this course: the table of the token budget of each stage; merging RL experts, then on-policy distillation → Chapters 15/17/19; the size of the 0.9B version is near the main-line model
+  - Use in this course: the table of the token budget of each stage; merging RL experts, then on-policy distillation → Chapters 15/17/19; MoVA attention-value routing → Chapter 24; Uno lossless diffusion adapters → Chapter 25; the size of the 0.9B version is near the main-line model
 - **YuLan-Mini (Renmin University of China, RUC-GSAI)** (2.4B, 2024-12; 1.08T tokens): bilingual Chinese and English, relatively strong in math and code
   - Models: [YuLan-Mini](https://huggingface.co/yulan-team/YuLan-Mini)
   - Data: [YuLan-Mini-Datasets](https://huggingface.co/datasets/yulan-team/YuLan-Mini-Datasets) (includes the data mixture of each stage)
@@ -221,6 +228,13 @@ The page [allenai.org/open-models](https://allenai.org/open-models) is old (it l
   - Technical report: [The Common Pile v0.1](https://arxiv.org/abs/2506.05209)
   - License: model Apache-2.0
   - Use in this course: the level that a model can reach with only openly licensed data, and how to check the data licenses source by source → Chapter 13
+- **SWE-PreTrain (Wenhao Chai)** (22.8M / 103M / 341M / 905M non-embedding parameters, 2026-12): a vertical agentic-pretraining benchmark and model suite trained from scratch exclusively on 32K-context coding-agent trajectories (no general pretraining and no teacher model), showing that even a 22.8M-parameter model solves real SWE-bench Verified tasks
+  - Models: baseline and swarm-recipe checkpoints in both native and HF formats, e.g. [swe-pretrain-swarm-recipe-22.8m-hf](https://huggingface.co/wchai/swe-pretrain-swarm-recipe-22.8m-hf), [swe-pretrain-swarm-recipe-103m-hf](https://huggingface.co/wchai/swe-pretrain-swarm-recipe-103m-hf), [swe-pretrain-swarm-recipe-341m-hf](https://huggingface.co/wchai/swe-pretrain-swarm-recipe-341m-hf), [swe-pretrain-swarm-recipe-905m-hf](https://huggingface.co/wchai/swe-pretrain-swarm-recipe-905m-hf)
+  - Data: deterministic rebuild scripts in [data/](https://github.com/wenhaochai/swe-pretrain/tree/main/data) construct the public dev split (from `nvidia/Open-SWE-Traces` v1.1, 48K trajectories / 2.07B tokens) and the full 21-source training mix (1.76M sessions, ~64.65B default-BPE tokens, decontaminated against all evaluation splits)
+  - Code / recipe: [wenhaochai/swe-pretrain](https://github.com/wenhaochai/swe-pretrain) (training and `AgenticBPB` judging harness, 32K ports of NanoGPT speedrun and slowrun baselines, and 9 controlled iso-parameter architecture ablations)
+  - Technical report: [SWE-PreTrain: Solving SWE-bench Tasks with a 22.8M Model](https://wenhaochai.com/blogs/swe-pretrain.html)
+  - License: code and weights MIT (adapted HF modeling script Apache-2.0); the default tokenizer follows the Meta Llama 3 Community License; upstream datasets follow each source (e.g. CC-BY-4.0)
+  - Use in this course: `AgenticBPB` proxy metric on tool-call JSON arguments that tracks solve rate → Chapter 11; small-scale architecture ablations and emergence floor → Chapter 12; domain-specific agent-trajectory pretraining from scratch → Chapter 13
 
 ### Partly open (not in the main list; each entry says what is missing)
 - **MiniCPM4** ([0.5B](https://huggingface.co/openbmb/MiniCPM4-0.5B) / [8B](https://huggingface.co/openbmb/MiniCPM4-8B), Apache-2.0): the pretraining framework [ForgeTrain](https://github.com/OpenBMB/ForgeTrain) and Ultra-FineWeb are public, but the other pretraining data and the SFT data (UltraChat v2) are not fully released
@@ -440,6 +454,7 @@ We read and cited these sources when we wrote each chapter. For the full citatio
 - MiniMax-01: https://arxiv.org/abs/2501.08313
 - Nemotron-H: https://arxiv.org/abs/2504.03624
 - flash-linear-attention: https://github.com/fla-org/flash-linear-attention
+- AllenAI. *Olmicro* (275M–2.7B controlled 4:1 Gated DeltaNet + full-attention hybrid suite, 64K context, 1,707 checkpoints), 2026-11: https://github.com/allenai/olmicro ; paper: https://allenai.org/papers/olmicro
 
 ### Chapter 24
 - Shazeer et al. *Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer* (the MoE layer and the routing-collapse problem), 2017: https://arxiv.org/abs/1701.06538
@@ -453,6 +468,8 @@ We read and cited these sources when we wrote each chapter. For the full citatio
 - Muennighoff et al. *OLMoE: Open Mixture-of-Experts Language Models*, 2024: https://arxiv.org/abs/2409.02060
 - The MoE implementations in Hugging Face transformers (`models/qwen3_moe`, `models/deepseek_v3`, `models/llama4`): https://github.com/huggingface/transformers/tree/main/src/transformers/models
 - DeepSeek. DeepEP (a communication library for expert parallelism): https://github.com/deepseek-ai/DeepEP
+- Open Athena / Marin. *Architecture Decisions for Marin 535B-A23B* (Normalized LatentMoE, top-k quantile balancing, EP token-dropping de-risking, scaling ladder), 2026-11-09: https://openathena.ai/blog/marin-535b-architecture/
+- K2 Team (IFM). *K2-Horizon: A Frontier Fleet of Open Source Language Models* (Mixture-of-Value Attention / MoVA, 36B-A4B and 375B-A23B MoE), 2026-11: https://arxiv.org/html/2611.21003v1
 
 ### Chapter 25
 - Leviathan et al., Fast Inference from Transformers via Speculative Decoding: https://arxiv.org/abs/2211.17192
@@ -460,6 +477,7 @@ We read and cited these sources when we wrote each chapter. For the full citatio
 - Gloeckle et al., Better & Faster LLMs via Multi-token Prediction: https://arxiv.org/abs/2404.19737
 - MiMo: https://arxiv.org/abs/2505.07608
 - CS336 lecture code (Spring 2026): https://github.com/stanford-cs336/lectures
+- K2 Team (IFM). *K2-Horizon: A Frontier Fleet of Open Source Language Models* (Uno lossless diffusion adapters for up to 2.2× decoding speedup without a separate draft model), 2026-11: https://arxiv.org/html/2611.21003v1
 
 ### Chapter 26
 - Kimi Team. *Kimi K3 Technical Report*: https://github.com/MoonshotAI/Kimi-K3/blob/main/k3_tech_report.pdf
