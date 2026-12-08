@@ -19,7 +19,7 @@
 - [1.5万字速通LLM主流模型结构（Llama、Qwen、GLM、Deepseek...）](https://zhuanlan.zhihu.com/p/2060741715095560795)：这篇文章详细介绍和比较了主流 LLM 的模型结构，涵盖 Llama、Qwen、GLM、DeepSeek 等模型的架构特点和应用场景。
 - [Small-Scale Experiments: Are We There Yet?](https://arxiv.org/pdf/2608.11859)：这篇文章介绍了小规模 LLM 的 scaling law。小模型对超参数极度敏感，这掩盖了 scaling law 的真实存在。只有充分调优后，小规模实验才能可靠地预测大规模结果。
 - 数据集：fine-web edu、ultra-fineweb-L1
-- [Marin 535B-A23B 训练直播](https://wandb.ai/marin-community/marin_moe/reports/535B-A23B-18T-Token-Hero-Run-Scaling-Ladder--VmlldzoxNzc2MDM5Ng)、[github details](https://github.com/marin-community/marin/issues/8435)、[data composition:](https://storage.googleapis.com/marin-public/held/harrier-k40-cluster-overview/2026.08.18/index.html?revision=uniform-sampling)
+- [Marin 535B-A23B 训练直播](https://wandb.ai/marin-community/marin_moe/reports/535B-A23B-18T-Token-Hero-Run-Scaling-Ladder--VmlldzoxNzc2MDM5Ng)、[github details](https://github.com/marin-community/marin/issues/8435)、[data composition](https://storage.googleapis.com/marin-public/held/harrier-k40-cluster-overview/2026.08.18/index.html?revision=uniform-sampling)、[架构设计](https://openathena.ai/blog/marin-535b-architecture/)（2026-11-09：Normalized LatentMoE、Gated Norm、Exclusive Self Attention、固定乘子 QK-Norm、top-k 分位数均衡、EP token dropping 降风险与 scaling ladder）
 - [UNDERSTANDING TRANSFORMERS AND ATTENTIONMECHANISMS: AN INTRODUCTION FOR APPLIEDMATHEMATICIANS](https://arxiv.org/pdf/2604.00965)
 - [Puro-2B](https://www.alphaxiv.org/abs/2608.27370)：Puro-2B：穷实验室在 RTX 5090 上以 5090 美元预算训练的 Qwen2-1.5B
 - [Awesome Claude Opus 5.5 Videos](https://github.com/athemeroy/awesome-opus-5-5-videos)：用 Claude Opus 5.5 做视频的案例合集。重点看"教育讲解片"路径（Manim/Remotion + TTS）和 [七类可复用提示词模板](https://github.com/athemeroy/awesome-opus-5-5-videos/blob/main/docs/prompt-playbook.zh-CN.md)。每章配套视频的制作流程参考这里。
@@ -114,6 +114,13 @@
   - 技术报告：[Olmo Hybrid: From Theory to Practice and Back](https://arxiv.org/abs/2604.03444)
   - 许可证：模型 Apache-2.0，数据 ODC-BY
   - 课程参考：同一套数据下线性注意力混合架构与纯注意力的对照 → 第 23 章
+- **Olmicro**（275M / 450M / 810M / 1.4B / 2.7B，2026-11）：5 档同配方可控的混合架构基座小模型，4 层 Gated DeltaNet 配 1 层全注意力（无位置编码，64K 上下文）；预训练约 100× Chinchilla（每个非嵌入参数 2,000 token）+ 100B 中期训练 + 100B 长上下文扩展
+  - 模型：[olmicro-275m-base](https://huggingface.co/allenai/olmicro-275m-base)、[olmicro-450m-base](https://huggingface.co/allenai/olmicro-450m-base)、[olmicro-810m-base](https://huggingface.co/allenai/olmicro-810m-base)、[olmicro-1.4b-base](https://huggingface.co/allenai/olmicro-1.4b-base)、[olmicro-2.7b-base](https://huggingface.co/allenai/olmicro-2.7b-base)；合集 [Olmicro](https://huggingface.co/collections/allenai/olmicro-6afa148b120d5e7cae0286e1)；三阶段合计放出 1,707 个中间 checkpoint（同时提供 HF 分支权重与含优化器状态的 OLMo-core bucket）
+  - 数据：公开镜像 `olmo-data.org`（预训练 `OLMo-mix-0925-official`，与发布训练完全同文件同顺序；中期训练 100B；65K 长上下文扩展 100B；模型卡亦关联 [dolma3_mix-6T](https://huggingface.co/datasets/allenai/dolma3_mix-6T)、[dolma3_dolmino_mix-100B-1025](https://huggingface.co/datasets/allenai/dolma3_dolmino_mix-100B-1025)、[dolma3_longmino_mix-50B-1025](https://huggingface.co/datasets/allenai/dolma3_longmino_mix-50B-1025)）
+  - 代码 / 配方：[allenai/olmicro](https://github.com/allenai/olmicro)（基于 OLMo-core 2.6.0，含预训练、中期训练、长上下文扩展、断点续训、评测、HF 转换与 vLLM 推理脚本）
+  - 技术报告：[Olmicro](https://allenai.org/papers/olmicro)
+  - 许可证：模型与代码 Apache-2.0；数据 ODC-BY-1.0
+  - 课程参考：同配方 5 个尺寸 + 1,707 个中间 checkpoint 适合观察 scaling 与训练动态 → 第 12 章；小尺寸 4:1 Gated DeltaNet 混合架构与 64K 上下文 → 第 23 章；尺寸贴近主线模型预算 → 主线模型
 - **Bolmo**（1B / 7B，2025-12）：把 OLMo-2-0425-1B 和 Olmo-3-1025-7B 改造成字节级模型
   - 模型：[Bolmo-1B](https://huggingface.co/allenai/Bolmo-1B)、[Bolmo-7B](https://huggingface.co/allenai/Bolmo-7B)；数据 [bolmo_mix](https://huggingface.co/datasets/allenai/bolmo_mix)（ODC-BY）；代码 [bolmo-core](https://github.com/allenai/bolmo-core)；报告 [arXiv 2512.15586](https://arxiv.org/abs/2512.15586)；模型 Apache-2.0
   - 课程参考：不用 BPE 分词、直接建模字节的做法 → 第 7 章
@@ -132,13 +139,13 @@
   - 技术报告：[MobileLLM-R1: Exploring the Limits of Sub-Billion Language Model Reasoners with Open Training Recipes](https://arxiv.org/abs/2509.24945)
   - 许可证：**FAIR 非商用研究许可**；数据按各来源
   - 课程参考：中期训练以 Llama-3.1-8B-Instruct 为教师、最小化 logits 的 KL 做蒸馏 → 第 17 章；1B 以下模型的推理数据配方 → 第 15/16 章
-- **K2-Horizon（LLM360 / IFM）**（名义 0.9B / 3.7B / 7B，HF 统计的总参数为 1.08B / 5.06B / 9.0B；2026-09）：0.9B 预训练 5T token，3.7B / 7B 预训练 22.9T token，之后两段中期训练扩到 128K，再做多个 RL 专家 → 权重合并 → 在线策略蒸馏
-  - 模型：[K2-Horizon-0.9B](https://huggingface.co/IFM/K2-Horizon-0.9B)、[K2-Horizon-3.7B](https://huggingface.co/IFM/K2-Horizon-3.7B)、[K2-Horizon-7B](https://huggingface.co/IFM/K2-Horizon-7B)（预训练、中期训练、各 RL 专家的 checkpoint 都放在分支里，例如 `pretrain_600000`）
-  - 数据：[TxT360-v2](https://huggingface.co/datasets/IFM/TxT360-v2)（CC-BY-4.0），另有 Code-Reasoning、Math-Reasoning、SFT-Reasoning、Pretrain-Behaviors 四个配套数据集
-  - 代码 / 配方：[xLLM](https://github.com/ifm-ai/xllm)（Apache-2.0，长上下文训练框架）；模型卡列出了每个阶段的步数、token 数和序列长度，并附 W&B 训练日志
-  - 技术报告：模型卡标注"撰写中"，截至 2026-10-01 未发布；已公开的数据是否覆盖全部 22.9T / 5T token 的配比**待核实**
+- **K2-Horizon（LLM360 / IFM）**（名义 0.9B / 3.7B / 7B，HF 统计的总参数为 1.08B / 5.06B / 9.0B；2026-09；完整六模型舰队另含 32B 稠密、36B-A4B MoVA 与 375B-A23B MoE）：0.9B 预训练 5T token，3.7B / 7B 预训练 22.9T token，之后两段中期训练扩到 128K，再做多个 RL 专家 → 权重合并 → 在线策略蒸馏
+  - 模型：[K2-Horizon-0.9B](https://huggingface.co/IFM/K2-Horizon-0.9B)、[K2-Horizon-3.7B](https://huggingface.co/IFM/K2-Horizon-3.7B)、[K2-Horizon-7B](https://huggingface.co/IFM/K2-Horizon-7B)（预训练、中期训练、各 RL 专家的 checkpoint 都放在分支里，例如 `pretrain_600000`）；全系列索引见 [ifm.ai/k2](https://ifm.ai/k2/)
+  - 数据：[TxT360-v2](https://huggingface.co/datasets/IFM/TxT360-v2)（CC-BY-4.0），另有 Code-Reasoning、Math-Reasoning、SFT-Reasoning、Pretrain-Behaviors 四个配套数据集；技术报告详述并开源了完整数据构建流水线（22T 语料中含约 10T 合成预训练 token）
+  - 代码 / 配方：[xLLM](https://github.com/ifm-ai/xllm)（Apache-2.0，稠密/MoE 长上下文训练框架）与 `RL360` 强化学习栈；模型卡列出了每个阶段的步数、token 数和序列长度，并附 W&B 训练日志
+  - 技术报告：[K2-Horizon: A Frontier Fleet of Open Source Language Models](https://arxiv.org/html/2611.21003v1)（2026-11；另提出 Mixture-of-Value Attention / MoVA、softplus 注意力门控，以及最高加速 2.2× 的无损扩散适配器 Uno）
   - 许可证：模型 Apache-2.0；数据 CC-BY-4.0
-  - 课程参考：各阶段 token 预算一览表、RL 专家合并后再做在线策略蒸馏 → 第 15/17/19 章；0.9B 版本和主线模型尺寸接近
+  - 课程参考：各阶段 token 预算一览表、RL 专家合并后再做在线策略蒸馏 → 第 15/17/19 章；MoVA 注意力值路由 → 第 24 章；Uno 无损扩散解码加速 → 第 25 章；0.9B 版本和主线模型尺寸接近
 - **YuLan-Mini（人大 RUC-GSAI）**（2.4B，2024-12；1.08T token）：中英双语，数学和代码较强
   - 模型：[YuLan-Mini](https://huggingface.co/yulan-team/YuLan-Mini)
   - 数据：[YuLan-Mini-Datasets](https://huggingface.co/datasets/yulan-team/YuLan-Mini-Datasets)（含各阶段数据配比）
@@ -221,6 +228,13 @@
   - 技术报告：[The Common Pile v0.1](https://arxiv.org/abs/2506.05209)
   - 许可证：模型 Apache-2.0
   - 课程参考：只用开放许可数据能做到什么水平，数据许可证怎么逐源核对 → 第 13 章
+- **SWE-PreTrain（Wenhao Chai）**（22.8M / 103M / 341M / 905M 非嵌入参数，2026-12）：垂直领域的智能体预训练基准与小模型套件；不做通用预训练、也不用教师模型，完全从零在 32K 上下文的编程智能体轨迹上训练，证明 22.8M 参数就能解真实的 SWE-bench Verified 题目
+  - 模型：Hugging Face 上同时放出原生与 HF 格式的 baseline 及 swarm 配方权重，如 [swe-pretrain-swarm-recipe-22.8m-hf](https://huggingface.co/wchai/swe-pretrain-swarm-recipe-22.8m-hf)、[swe-pretrain-swarm-recipe-103m-hf](https://huggingface.co/wchai/swe-pretrain-swarm-recipe-103m-hf)、[swe-pretrain-swarm-recipe-341m-hf](https://huggingface.co/wchai/swe-pretrain-swarm-recipe-341m-hf)、[swe-pretrain-swarm-recipe-905m-hf](https://huggingface.co/wchai/swe-pretrain-swarm-recipe-905m-hf)
+  - 数据：[data/](https://github.com/wenhaochai/swe-pretrain/tree/main/data) 提供确定性重建脚本，可构建公开开发集（来自 `nvidia/Open-SWE-Traces` v1.1，4.8 万条轨迹 / 2.07B token）及完整的 21 来源混合训练集（176 万条 session，默认 BPE 约 64.65B token，并针对各评测集做去污染）
+  - 代码 / 配方：[wenhaochai/swe-pretrain](https://github.com/wenhaochai/swe-pretrain)（训练与 `AgenticBPB` 评测框架、NanoGPT speedrun / slowrun 的 32K 移植基线，以及 9 组等参数架构消融）
+  - 技术报告：[SWE-PreTrain: Solving SWE-bench Tasks with a 22.8M Model](https://wenhaochai.com/blogs/swe-pretrain.html)
+  - 许可证：代码与权重 MIT（改写的 HF 模型脚本为 Apache-2.0）；默认分词器遵循 Meta Llama 3 Community License；上游数据集按各来源（如 CC-BY-4.0）
+  - 课程参考：直接与解题通过率对齐的工具调用参数指标 `AgenticBPB` → 第 11 章；极小规模架构消融与任务涌现下限 → 第 12 章；从零用纯智能体轨迹做领域预训练 → 第 13 章
 
 ### 部分开源（不进主表，写明缺什么）
 - **MiniCPM4**（[0.5B](https://huggingface.co/openbmb/MiniCPM4-0.5B) / [8B](https://huggingface.co/openbmb/MiniCPM4-8B)，Apache-2.0）：预训练框架 [ForgeTrain](https://github.com/OpenBMB/ForgeTrain) 和 Ultra-FineWeb 已公开，但其余预训练数据和 SFT 数据（UltraChat v2）没有完整发布
@@ -440,6 +454,7 @@
 - MiniMax-01: https://arxiv.org/abs/2501.08313
 - Nemotron-H: https://arxiv.org/abs/2504.03624
 - flash-linear-attention: https://github.com/fla-org/flash-linear-attention
+- AllenAI. *Olmicro*（275M–2.7B 可控 4:1 Gated DeltaNet + 全注意力混合套件，64K 上下文，1,707 个 checkpoint），2026-11：https://github.com/allenai/olmicro ；论文：https://allenai.org/papers/olmicro
 
 ### 第 24 章
 - Shazeer et al. *Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer*（MoE 层与路由坍缩问题），2017：https://arxiv.org/abs/1701.06538
@@ -453,6 +468,8 @@
 - Muennighoff et al. *OLMoE: Open Mixture-of-Experts Language Models*，2024：https://arxiv.org/abs/2409.02060
 - Hugging Face transformers 的 MoE 实现（`models/qwen3_moe`、`models/deepseek_v3`、`models/llama4`）：https://github.com/huggingface/transformers/tree/main/src/transformers/models
 - DeepSeek. DeepEP（专家并行通信库）：https://github.com/deepseek-ai/DeepEP
+- Open Athena / Marin. *Architecture Decisions for Marin 535B-A23B*（Normalized LatentMoE、top-k 分位数均衡、EP token dropping 降风险、scaling ladder），2026-11-09：https://openathena.ai/blog/marin-535b-architecture/
+- K2 Team（IFM）. *K2-Horizon: A Frontier Fleet of Open Source Language Models*（Mixture-of-Value Attention / MoVA，36B-A4B 与 375B-A23B MoE），2026-11：https://arxiv.org/html/2611.21003v1
 
 ### 第 25 章
 - Leviathan et al., Fast Inference from Transformers via Speculative Decoding: https://arxiv.org/abs/2211.17192
@@ -460,6 +477,7 @@
 - Gloeckle et al., Better & Faster LLMs via Multi-token Prediction: https://arxiv.org/abs/2404.19737
 - MiMo: https://arxiv.org/abs/2505.07608
 - CS336 lectures 代码（Spring 2026）: https://github.com/stanford-cs336/lectures
+- K2 Team（IFM）. *K2-Horizon: A Frontier Fleet of Open Source Language Models*（Uno 无损扩散适配器，无需独立草稿模型即可最高提速 2.2×），2026-11：https://arxiv.org/html/2611.21003v1
 
 ### 第 26 章
 - Kimi Team. *Kimi K3 Technical Report*：https://github.com/MoonshotAI/Kimi-K3/blob/main/k3_tech_report.pdf
